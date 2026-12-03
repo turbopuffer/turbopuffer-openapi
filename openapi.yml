@@ -2637,6 +2637,21 @@ components:
       description: >
         Order by multiple attributes. Results are sorted by the first attribute,
         then by the second attribute for ties, and so on.
+    RankByTextWithTieBreak:
+      type: array
+      description: >
+        Rank by BM25 score, highest first. Break equal scores by the specified
+        attributes, then by ascending document ID if ID is not already specified.
+        Supported for segment-backed indexes. Does not change the returned score.
+      prefixItems:
+        - const: TieBreak
+        - $ref: "#/components/schemas/RankByText"
+          title: query
+          description: A text ranking expression containing at least one BM25 clause.
+        - $ref: "#/components/schemas/RankByAttributes"
+          title: order
+      additionalItems: false
+      example: [ TieBreak, [ text, BM25, "walrus" ], [ [ id, asc ] ] ]
     RankBy:
       description: >
         How to rank documents: by vector distance, full-text search relevance,
@@ -2650,6 +2665,7 @@ components:
         - { $ref: "#/components/schemas/RankByKnnExpr" }
         - { $ref: "#/components/schemas/RankBySparseKnn" }
         - { $ref: "#/components/schemas/RankByText" }
+        - { $ref: "#/components/schemas/RankByTextWithTieBreak" }
         - { $ref: "#/components/schemas/RankByAttribute" }
         - { $ref: "#/components/schemas/RankByAttributes" }
     RrfParams:
