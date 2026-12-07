@@ -1577,10 +1577,11 @@ components:
           description: Sum the values of the given attribute.
           prefixItems:
             - const: Sum
-            - type: string
+            - $ref: "#/components/schemas/AggregateExpr"
               title: attr
               description: >
-                The name of the attribute to sum (must be of numeric type).
+                The name of the attribute to sum (must be of numeric type), or an
+                expression.
           additionalItems: false
         - type: array
           description: >
@@ -1589,11 +1590,12 @@ components:
             sum passes 2^53. Omitted from the response when every value is null.
           prefixItems:
             - const: Avg
-            - type: string
+            - $ref: "#/components/schemas/AggregateExpr"
               title: attr
               description: >
                 The name of the attribute to average (must be a scalar `int`,
-                `uint`, or `float`).
+                `uint`, or `float`)., or an
+                expression.
           additionalItems: false
         - type: array
           description: >
@@ -1601,12 +1603,13 @@ components:
             response when every value is null.
           prefixItems:
             - const: Min
-            - type: string
+            - $ref: "#/components/schemas/AggregateExpr"
               title: attr
               description: >
                 The name of the attribute (must be a scalar type other than
                 `bytes`: `string`, `int`, `uint`, `float`, `bool`, `uuid`, or
-                `datetime`).
+                `datetime`)., or an
+                expression.
           additionalItems: false
         - type: array
           description: >
@@ -1614,12 +1617,13 @@ components:
             response when every value is null.
           prefixItems:
             - const: Max
-            - type: string
+            - $ref: "#/components/schemas/AggregateExpr"
               title: attr
               description: >
                 The name of the attribute (must be a scalar type other than
                 `bytes`: `string`, `int`, `uint`, `float`, `bool`, `uuid`, or
-                `datetime`).
+                `datetime`)., or an
+                expression.
           additionalItems: false
         - type: array
           description: >
@@ -1630,11 +1634,12 @@ components:
             when every value is null.
           prefixItems:
             - const: ApproxPercentile
-            - type: string
+            - $ref: "#/components/schemas/AggregateExpr"
               title: attr
               description: >
                 The name of the attribute (must be a scalar `int`, `uint`, or
-                `float`).
+                `float`)., or an
+                expression.
             - type: number
               title: quantile
               minimum: 0
@@ -1685,6 +1690,87 @@ components:
               title: attr
               description: The name of the array attribute to explode.
           additionalItems: false
+        - $ref: "#/components/schemas/AggregateExpr"
+          description: >
+            Group by the value of an expression, for example a datetime truncated
+            to the hour.
+    AggregateExpr:
+      description: >
+        An expression evaluated per document in `aggregate_by` and `group_by`:
+        an attribute name, or an operator applied to other expressions.
+      anyOf:
+        - type: string
+          title: attr
+          description: The name of an attribute.
+          x-turbopuffer-variant-name: Attr
+        - type: array
+          description: >
+            Truncate a `datetime` to the start of the given UTC unit. Returns a
+            `datetime`.
+          prefixItems:
+            - const: DateTrunc
+            - $ref: "#/components/schemas/DateUnit"
+            - $ref: "#/components/schemas/AggregateExpr"
+          additionalItems: false
+        - type: array
+          description: >
+            Extract a UTC part of a `datetime` as a `uint`: the second (0-59),
+            minute (0-59), hour (0-23) or day of the month (1-31).
+          prefixItems:
+            - const: DatePart
+            - $ref: "#/components/schemas/DateUnit"
+            - $ref: "#/components/schemas/AggregateExpr"
+          additionalItems: false
+        - type: array
+          description: Add two numeric expressions of the same type.
+          prefixItems:
+            - const: Add
+            - $ref: "#/components/schemas/AggregateExprOperand"
+            - $ref: "#/components/schemas/AggregateExprOperand"
+          additionalItems: false
+        - type: array
+          description: >
+            Subtract the second expression from the first. Subtracting two
+            `datetime` values returns the difference in milliseconds as an
+            `int`.
+          prefixItems:
+            - const: Sub
+            - $ref: "#/components/schemas/AggregateExprOperand"
+            - $ref: "#/components/schemas/AggregateExprOperand"
+          additionalItems: false
+        - type: array
+          description: Multiply two numeric expressions of the same type.
+          prefixItems:
+            - const: Mul
+            - $ref: "#/components/schemas/AggregateExprOperand"
+            - $ref: "#/components/schemas/AggregateExprOperand"
+          additionalItems: false
+        - type: array
+          description: >
+            Divide the first expression by the second. Integer division truncates
+            toward zero. Dividing by zero returns an error.
+          prefixItems:
+            - const: Div
+            - $ref: "#/components/schemas/AggregateExprOperand"
+            - $ref: "#/components/schemas/AggregateExprOperand"
+          additionalItems: false
+    AggregateExprOperand:
+      description: >
+        An operand of an arithmetic expression: an expression, or a number that
+        is converted to the type of the other operand. At most one operand can
+        be a number.
+      anyOf:
+        - $ref: "#/components/schemas/AggregateExpr"
+        - type: number
+          title: literal
+          x-turbopuffer-variant-name: Literal
+    DateUnit:
+      description: A UTC unit of time for `DateTrunc` and `DatePart`.
+      anyOf:
+        - const: second
+        - const: minute
+        - const: hour
+        - const: day
     Expr:
       description: An expression that computes a value.
       anyOf:
