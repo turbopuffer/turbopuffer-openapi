@@ -2315,7 +2315,7 @@ components:
               description: The filters to combine.
           additionalItems: false
         - type: array
-          description: Matches documents that match at least `n` of the filters.
+          description: Matches documents that match at least `min_matches` of the filters.
           prefixItems:
             - const: MatchAtLeast
             - type: integer
