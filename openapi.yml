@@ -2314,6 +2314,19 @@ components:
               title: filters
               description: The filters to combine.
           additionalItems: false
+        - type: array
+          description: Matches documents that match at least `min_matches` of the filters.
+          prefixItems:
+            - const: MatchAtLeast
+            - type: integer
+              minimum: 1
+              title: min_matches
+              description: The minimum number of filters that must match.
+            - type: array
+              items: { $ref: "#/components/schemas/Filter" }
+              title: filters
+              description: The filters to combine.
+          additionalItems: false
     RankByAnn:
       type: array
       description: >
