@@ -1754,6 +1754,40 @@ components:
             - $ref: "#/components/schemas/AggregateExprOperand"
             - $ref: "#/components/schemas/AggregateExprOperand"
           additionalItems: false
+        - type: array
+          description: >
+            The smaller of two numeric or `datetime` expressions of the same
+            type. Returns null if either operand is null.
+          prefixItems:
+            - const: Least
+            - $ref: "#/components/schemas/AggregateExprOperand"
+            - $ref: "#/components/schemas/AggregateExprOperand"
+          additionalItems: false
+        - type: array
+          description: >
+            The larger of two numeric or `datetime` expressions of the same
+            type. Returns null if either operand is null.
+          prefixItems:
+            - const: Greatest
+            - $ref: "#/components/schemas/AggregateExprOperand"
+            - $ref: "#/components/schemas/AggregateExprOperand"
+          additionalItems: false
+        - type: array
+          description: >
+            Convert a numeric expression to `int`, `uint` or `float`. Floats are
+            rounded to the nearest integer, with halfway cases away from zero.
+            A value outside the range of the target type returns an error.
+          prefixItems:
+            - const: Cast
+            - $ref: "#/components/schemas/NumericType"
+            - $ref: "#/components/schemas/AggregateExpr"
+          additionalItems: false
+    NumericType:
+      description: A numeric attribute type to convert to with `Cast`.
+      anyOf:
+        - const: int
+        - const: uint
+        - const: float
     AggregateExprOperand:
       description: >
         An operand of an arithmetic expression: an expression, or a number that
