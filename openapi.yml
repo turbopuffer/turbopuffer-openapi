@@ -1207,6 +1207,11 @@ components:
               description: >
                 A freeform description of the operation's progress.
                 May be absent, and its format may change.
+            progress_percent:
+              type: integer
+              minimum: 0
+              maximum: 100
+              description: Percentage of work completed. May be absent.
         - type: object
           title: finished
           description: The copy has finished, successfully or not.
