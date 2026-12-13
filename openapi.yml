@@ -458,7 +458,7 @@ paths:
     get:
       description: >
         List running and recently finished asynchronous operations in a namespace,
-        oldest start time first. Requires an API key with admin permissions.
+        ordered by start time. Requires an API key with admin permissions.
         Poll an individual operation by token for progress and results.
       parameters:
         - { $ref: "#/components/parameters/namespace" }
@@ -502,7 +502,7 @@ paths:
         - name: token
           in: path
           required: true
-          description: The operation token returned when starting the copy or listing operations.
+          description: The operation token returned when starting the copy.
           schema: { type: string }
       responses:
         "200":
@@ -1240,7 +1240,7 @@ components:
         status:
           type: string
           enum: [ running, finished ]
-          description: The last recorded status. Finished operations can have succeeded or failed.
+          description: The last recorded status. Finished operations may have succeeded or failed.
         start_time:
           type: string
           format: date-time
