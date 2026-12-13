@@ -1207,6 +1207,22 @@ components:
               description: >
                 A freeform description of the operation's progress.
                 May be absent, and its format may change.
+            progress_percent:
+              type: integer
+              minimum: 0
+              maximum: 100
+              description: Percentage of work completed. May be absent.
+            progress_stages:
+              type: object
+              additionalProperties:
+                type: integer
+                minimum: 0
+                maximum: 100
+              description: >
+                Maps each stage name to its percentage of work completed.
+                The server emits stages in execution order. Some JSON clients
+                may not preserve this order. May be present without progress_percent.
+              example: { wal: 100, index: 45 }
         - type: object
           title: finished
           description: The copy has finished, successfully or not.
