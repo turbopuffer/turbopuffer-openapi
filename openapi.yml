@@ -1823,6 +1823,28 @@ components:
                 The quantile to estimate, between 0 and 1 (e.g. 0.99 for p99).
           additionalItems: false
         - type: array
+          description: >
+            The unique non-null values of the given attribute, sorted.
+          prefixItems:
+            - const: Distinct
+            - $ref: "#/components/schemas/AggregateExpr"
+              title: attr
+              description: >
+                The name of the attribute (must be a scalar type), or an
+                expression.
+          additionalItems: false
+        - type: array
+          description: >
+            Count the unique non-null values of the given attribute.
+          prefixItems:
+            - const: CountDistinct
+            - $ref: "#/components/schemas/AggregateExpr"
+              title: attr
+              description: >
+                The name of the attribute (must be a scalar type), or an
+                expression.
+          additionalItems: false
+        - type: array
           description: Count documents with a non-null value for the given attribute.
           prefixItems:
             - const: Count
