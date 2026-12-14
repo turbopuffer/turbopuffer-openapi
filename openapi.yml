@@ -1972,6 +1972,8 @@ components:
         - $ref: "#/components/schemas/AggregateExpr"
         - type: number
           title: literal
+          description: >
+            A number, converted to the type of the other operand.
           x-turbopuffer-variant-name: Literal
     DateUnit:
       description: A UTC unit of time for `DateTrunc` and `DatePart`.
