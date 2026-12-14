@@ -44,7 +44,7 @@ paths:
         - name: page_size
           in: query
           description: Limit the number of results per page.
-          schema: { type: integer, format: int32, minimum: 1, maximum: 1000 }
+          schema: { type: integer, format: int32, minimum: 1, maximum: 1000, default: 100 }
       responses:
         "200":
           description: A JSON array of namespace metadata.
@@ -190,10 +190,13 @@ paths:
                 num:
                   type: integer
                   minimum: 0
-                  description: The number of searches to run.
+                  description: >
+                    The number of searches to run. Defaults to 25 when `rank_by`
+                    is omitted. When `rank_by` is set, omit `num` or set it to 1.
                 top_k:
                   type: integer
                   minimum: 0
+                  default: 10
                   description: Search for `top_k` nearest neighbors.
                 filters:
                   x-stainless-any: true
@@ -294,6 +297,11 @@ paths:
                     const: "OK"
                     description: The status of the request.
                 required: [ status ]
+        "404":
+          description: The namespace doesn't exist.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
         default:
           description: An error response.
           content:
@@ -548,7 +556,13 @@ components:
         updated_at:
           type: string
           format: date-time
-          description: The timestamp when the namespace was last modified by a write operation.
+          description: >
+            The timestamp of the last write or schema change to the namespace,
+            whichever is later.
+        last_write_at:
+          type: string
+          format: date-time
+          description: The timestamp of the last write to the namespace.
         encryption:
           $ref: '#/components/schemas/Encryption'
         index:
