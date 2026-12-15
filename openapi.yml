@@ -543,7 +543,9 @@ paths:
                     description: The cursor for the next page, or null on the last page.
                     oneOf:
                       - type: string
+                        description: Pass as `cursor` to get the next page.
                       - type: "null"
+                        description: There are no more pages.
         default:
           description: An error response.
           content:
