@@ -31,7 +31,10 @@ security:
 paths:
   /v1/namespaces:
     get:
-      description: List namespaces.
+      description: >
+        List namespaces.
+
+        See https://turbopuffer.com/docs/namespaces.
       parameters:
         - name: cursor
           in: query
@@ -44,7 +47,7 @@ paths:
         - name: page_size
           in: query
           description: Limit the number of results per page.
-          schema: { type: integer, format: int32, minimum: 1, maximum: 1000 }
+          schema: { type: integer, format: int32, minimum: 1, maximum: 1000, default: 100 }
       responses:
         "200":
           description: A JSON array of namespace metadata.
@@ -68,7 +71,10 @@ paths:
 
   /v1/namespaces/{namespace}/schema:
     get:
-      description: Get namespace schema.
+      description: >
+        Get namespace schema.
+
+        See https://turbopuffer.com/docs/schema.
       parameters:
         - { $ref: "#/components/parameters/namespace" }
       responses:
@@ -86,7 +92,10 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/ErrorResponse" }
     post:
-      description: Update namespace schema.
+      description: >
+        Update namespace schema.
+
+        See https://turbopuffer.com/docs/schema#change-the-schema.
       parameters:
         - { $ref: "#/components/parameters/namespace" }
       requestBody:
@@ -113,7 +122,10 @@ paths:
 
   /v2/namespaces/{namespace}/metadata:
     get:
-      description: Get metadata about a namespace.
+      description: >
+        Get metadata about a namespace.
+
+        See https://turbopuffer.com/docs/metadata.
       parameters:
         - { $ref: "#/components/parameters/namespace" }
       responses:
@@ -130,7 +142,10 @@ paths:
 
   /v1/namespaces/{namespace}/metadata:
     patch:
-      description: Update metadata configuration for a namespace.
+      description: >
+        Update metadata configuration for a namespace.
+
+        See https://turbopuffer.com/docs/metadata#change-metadata.
       parameters:
         - { $ref: "#/components/parameters/namespace" }
       requestBody:
@@ -151,7 +166,10 @@ paths:
 
   /v1/namespaces/{namespace}/hint_cache_warm:
     get:
-      description: Signal turbopuffer to prepare for low-latency requests.
+      description: >
+        Signal turbopuffer to prepare for low-latency requests.
+
+        See https://turbopuffer.com/docs/warm-cache.
       parameters:
         - { $ref: "#/components/parameters/namespace" }
       responses:
@@ -178,7 +196,12 @@ paths:
 
   /v1/namespaces/{namespace}/_debug/recall:
     post:
-      description: Evaluate recall.
+      description: >
+        Evaluate recall. Runs a sample of approximate nearest neighbor (ANN)
+        searches alongside exhaustive searches for the same query vectors, and
+        reports how many of the true nearest neighbors the ANN searches found.
+
+        See https://turbopuffer.com/docs/recall.
       parameters:
         - { $ref: "#/components/parameters/namespace" }
       requestBody:
@@ -190,10 +213,13 @@ paths:
                 num:
                   type: integer
                   minimum: 0
-                  description: The number of searches to run.
+                  description: >
+                    The number of searches to run. Defaults to 25 when `rank_by`
+                    is omitted. When `rank_by` is set, omit `num` or set it to 1.
                 top_k:
                   type: integer
                   minimum: 0
+                  default: 10
                   description: Search for `top_k` nearest neighbors.
                 filters:
                   x-stainless-any: true
@@ -209,11 +235,11 @@ paths:
                   x-stainless-any: true
       responses:
         "200":
-          description: The status of the cache warm request.
+          description: The results of the recall evaluation.
           content:
             application/json:
               schema:
-                description: The response to a successful cache warm request.
+                description: The response to a successful recall evaluation.
                 type: object
                 properties:
                   avg_recall:
@@ -257,7 +283,10 @@ paths:
 
   /v2/namespaces/{namespace}:
     post:
-      description: Create, update, or delete documents.
+      description: >
+        Create, update, or delete documents.
+
+        See https://turbopuffer.com/docs/write.
       parameters:
         - { $ref: "#/components/parameters/namespace" }
       requestBody:
@@ -278,7 +307,10 @@ paths:
               schema: { $ref: "#/components/schemas/ErrorResponse" }
 
     delete:
-      description: Delete namespace.
+      description: >
+        Delete a namespace and all of its documents. This can't be undone.
+
+        See https://turbopuffer.com/docs/delete-namespace.
       parameters:
         - { $ref: "#/components/parameters/namespace" }
       responses:
@@ -294,6 +326,11 @@ paths:
                     const: "OK"
                     description: The status of the request.
                 required: [ status ]
+        "404":
+          description: The namespace doesn't exist.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
         default:
           description: An error response.
           content:
@@ -302,7 +339,10 @@ paths:
 
   /v2/namespaces/{namespace}/query:
     post:
-      description: Query, filter, full-text search and vector search documents.
+      description: >
+        Query, filter, full-text search and vector search documents.
+
+        See https://turbopuffer.com/docs/query.
       parameters:
         - { $ref: "#/components/parameters/namespace" }
       requestBody:
@@ -318,7 +358,7 @@ paths:
 
       responses:
         "200":
-          description: The schema of the namespace.
+          description: The results of the query.
           content:
             application/json:
               schema: { $ref: "#/components/schemas/QueryResult" }
@@ -330,7 +370,12 @@ paths:
 
   /v2/namespaces/{namespace}/query?stainless_overload=multiQuery:
     post:
-      description: Issue multiple concurrent queries filter or search documents.
+      description: >
+        Run multiple queries against a namespace concurrently, such as for a
+        hybrid search. Returns each query's results separately, or a single
+        combined list when `rerank_by` is set.
+
+        See https://turbopuffer.com/docs/query#multi-queries.
       parameters:
         - { $ref: "#/components/parameters/namespace" }
       requestBody:
@@ -344,6 +389,9 @@ paths:
                   properties:
                     queries:
                       type: array
+                      description: >
+                        The queries to run. Each query has the same parameters
+                        as a single query.
                       items: { $ref: "#/components/schemas/Query" }
                     rerank_by:
                       description: >
@@ -367,7 +415,7 @@ paths:
                       minimum: 0
       responses:
         "200":
-          description: The schema of the namespace.
+          description: The results of the multi-query.
           content:
             application/json:
               schema: { $ref: "#/components/schemas/MultiQueryResult" }
@@ -379,7 +427,10 @@ paths:
 
   /v2/namespaces/{namespace}?stainless_overload=branchFrom:
     post:
-      description: Creates an instant, copy-on-write clone of a namespace.
+      description: >
+        Create an instant, copy-on-write clone of a namespace.
+
+        See https://turbopuffer.com/docs/branching.
       parameters:
         - { $ref: "#/components/parameters/namespace" }
       requestBody:
@@ -400,7 +451,10 @@ paths:
 
   /v2/namespaces/{namespace}?stainless_overload=copyFrom:
     post:
-      description: Copy all documents from another namespace into this one.
+      description: >
+        Copy all documents from another namespace into this one.
+
+        See https://turbopuffer.com/docs/write#param-copy_from_namespace.
       parameters:
         - { $ref: "#/components/parameters/namespace" }
       requestBody:
@@ -425,6 +479,8 @@ paths:
         Start copying all documents from another namespace into this one.
         Returns an operation token without waiting for the copy to finish.
         Use the token to poll for progress and the result.
+
+        See https://turbopuffer.com/docs/api-overview#asynchronous-requests.
       parameters:
         - { $ref: "#/components/parameters/namespace" }
       requestBody:
@@ -496,7 +552,10 @@ paths:
 
   /v1/namespaces/{namespace}/operations/{token}?stainless_overload=pollCopyFrom:
     get:
-      description: Retrieve the current status of a copy operation.
+      description: >
+        Retrieve the current status of a copy operation.
+
+        See https://turbopuffer.com/docs/api-overview#asynchronous-requests.
       parameters:
         - { $ref: "#/components/parameters/namespace" }
         - name: token
@@ -561,10 +620,12 @@ components:
       properties:
         id:
           type: string
-          description: The namespace ID.
+          description: The name of the namespace.
       required: [ id ]
     NamespaceMetadata:
-      description: Metadata about a namespace.
+      description: >
+        Metadata about a namespace: its schema, size, timestamps, index
+        status, and configuration.
       type: object
       properties:
         schema:
@@ -588,7 +649,13 @@ components:
         updated_at:
           type: string
           format: date-time
-          description: The timestamp when the namespace was last modified by a write operation.
+          description: >
+            The timestamp of the last write or schema change to the namespace,
+            whichever is later.
+        last_write_at:
+          type: string
+          format: date-time
+          description: The timestamp of the last write to the namespace.
         encryption:
           $ref: '#/components/schemas/Encryption'
         index:
@@ -655,16 +722,39 @@ components:
       description: Create, update, or delete documents.
       type: object
       properties:
-        upsert_columns: { $ref: "#/components/schemas/Columns" }
+        upsert_columns:
+          $ref: "#/components/schemas/Columns"
+          description: >
+            Documents to upsert, in a columnar format. Existing documents with
+            matching IDs are overwritten entirely. Use `patch_columns` to update
+            only specific attributes.
         upsert_rows:
           type: array
+          description: >
+            Documents to upsert, in a row-based format. Each row has an `id` and
+            any number of other attributes. Existing documents with matching IDs
+            are overwritten entirely. Use `patch_rows` to update only specific
+            attributes. If the namespace has vector attributes, every document
+            must include all of them.
           items: { $ref: "#/components/schemas/Row" }
-        patch_columns: { $ref: "#/components/schemas/Columns" }
+        patch_columns:
+          $ref: "#/components/schemas/Columns"
+          description: >
+            Documents to patch, in a columnar format. Like `upsert_columns`, but
+            only the specified attributes are written. Patches to IDs that don't
+            exist are ignored. Vector attributes and embedding sources can't be
+            patched.
         patch_rows:
           type: array
+          description: >
+            Documents to patch, in a row-based format. Like `upsert_rows`, but
+            only the specified attributes are written. Patches to IDs that don't
+            exist are ignored. Vector attributes and embedding sources can't be
+            patched.
           items: { $ref: "#/components/schemas/Row" }
         deletes:
           type: array
+          description: The IDs of documents to delete.
           items: { $ref: "#/components/schemas/Id" }
         upsert_condition:
           description: >
@@ -693,15 +783,31 @@ components:
         branch_from_namespace: { $ref: "#/components/schemas/BranchFromNamespaceParams" }
         copy_from_namespace: { $ref: "#/components/schemas/CopyFromNamespaceParams" }
         delete_by_filter:
-          description: The filter specifying which documents to delete.
+          description: >
+            Deletes every document that matches this filter. Uses the same
+            syntax as `filters` in a query. Applied before any other write
+            operations in the same request. `delete_condition` doesn't apply to
+            it.
           x-stainless-any: true
         delete_by_filter_allow_partial:
           type: boolean
-          description: Allow partial completion when filter matches too many documents.
+          description: >
+            If `true`, a `delete_by_filter` that matches more than the maximum
+            number of documents (see https://turbopuffer.com/docs/limits)
+            deletes up to that maximum, and sets `rows_remaining` in the
+            response if more documents may match. Repeat the request to delete
+            the rest. If `false`, such a request fails and deletes nothing.
+          default: false
         patch_by_filter: { $ref: "#/components/schemas/PatchByFilter" }
         patch_by_filter_allow_partial:
           type: boolean
-          description: Allow partial completion when filter matches too many documents.
+          description: >
+            If `true`, a `patch_by_filter` that matches more than the maximum
+            number of documents (see https://turbopuffer.com/docs/limits)
+            patches up to that maximum, and sets `rows_remaining` in the
+            response if more documents may match. Repeat the request to patch
+            the rest. If `false`, such a request fails and patches nothing.
+          default: false
         return_affected_ids:
           type: boolean
           description: >
@@ -713,8 +819,11 @@ components:
         disable_backpressure:
           type: boolean
           description: >
-            Disables write throttling (HTTP 429 responses) during high-volume
-            ingestion.
+            Disables write throttling (HTTP 429 responses) when a namespace's
+            unindexed data exceeds its limit, such as during initial data
+            loading or bulk updates. While over the limit, strongly consistent
+            queries fail, so use eventual consistency instead, which searches
+            only part of the unindexed data.
         create_namespace:
           type: boolean
           description: >
@@ -724,10 +833,17 @@ components:
             created, and a 404 is returned if it does not exist. If omitted, a
             namespace is created by the first request that writes documents.
     PatchByFilter:
-      description: Sets the attributes in `patch` on every document that matches `filters`.
+      description: >
+        Sets the attributes in `patch` on every document that matches `filters`.
+        Applied after `delete_by_filter` but before any other write operations
+        in the same request.
       required: [ patch, filters ]
       properties:
         patch:
+          description: >
+            The attributes to set on each matching document, mapped to their
+            new values. Vector attributes and embedding sources can't be
+            patched.
           type: object
           additionalProperties: true
         filters:
@@ -821,7 +937,7 @@ components:
             How to rank the documents in the namespace.
           x-stainless-any: true
         top_k:
-          description: The number of results to return.
+          description: Alias for `limit.total`. The number of results to return.
           type: integer
           minimum: 0
         offset:
@@ -864,8 +980,14 @@ components:
           additionalProperties: true
         distance_metric: { $ref: "#/components/schemas/DistanceMetric" }
         limit:
+          description: >
+            Limits the documents returned. Either a total, or an object that can
+            also limit how many documents share the same attribute values. With
+            a model `rerank_by`, sets how many candidates to retrieve before
+            reranking.
           anyOf:
             - type: integer
+              description: Limits the total number of documents returned.
               minimum: 0
               # Since Go doesn't support sum types, this syntax sugar is actually
               # an ergonomic loss. So just force Go users to always use the full
@@ -960,7 +1082,7 @@ components:
         approx_namespace_size:
           type: integer
           minimum: 0
-          description: the approximate number of documents in the namespace.
+          description: The approximate number of documents in the namespace.
         embedding_tokens:
           type: integer
           minimum: 0
@@ -1015,9 +1137,15 @@ components:
       type: object
       properties:
         aggregations:
+          description: >
+            Maps the label of each aggregation in `aggregate_by` to its computed
+            value. Only present when `aggregate_by` is set without `group_by`.
           type: object
           additionalProperties: true
         aggregation_groups:
+          description: >
+            One object per group, sorted by group key. Only present when both
+            `aggregate_by` and `group_by` are set.
           type: array
           items: { $ref: "#/components/schemas/AggregationGroup" }
         rows:
@@ -1037,6 +1165,7 @@ components:
           description: The IDs of the documents.
           items: { $ref: "#/components/schemas/Id" }
         vector:
+          description: The vector embeddings of the documents, one per document.
           oneOf:
             - type: array
               description: The vector embeddings of the documents.
@@ -1049,7 +1178,9 @@ components:
           x-stainless-any: true
         description: The attributes attached to each of the documents.
     AggregationGroup:
-      description: A single aggregation group.
+      description: >
+        A single aggregation group: the attributes of its group key, plus the
+        computed value of each aggregation, keyed by its label.
       type: object
       additionalProperties: true
     Row:
@@ -1082,10 +1213,14 @@ components:
         - description: A dense vector encoded as a base64 string.
           type: string
     VectorEncoding:
-      description: The encoding to use for vectors in the response.
+      description: The encoding to use for vectors in the response. Defaults to `float`.
       oneOf:
         - const: float
+          description: Return vectors as arrays of numbers.
         - const: base64
+          description: >
+            Return vectors as base64-encoded strings of the vector serialized as
+            little-endian float32.
     DistanceMetric:
       anyOf:
         - const: cosine_distance
@@ -1293,6 +1428,7 @@ components:
       oneOf:
         - type: object
           title: success
+          description: The copy succeeded.
           required: [ success ]
           properties:
             success:
@@ -1301,6 +1437,7 @@ components:
               description: The copy succeeded, with the result of its write.
         - type: object
           title: error
+          description: The copy failed.
           required: [ error ]
           properties:
             error:
@@ -1318,6 +1455,9 @@ components:
         detail:
           $ref: "#/components/schemas/ErrorResponse"
     CopyFromNamespaceRequest:
+      description: >
+        A request to copy all documents from another namespace into this one,
+        optionally with a different encryption configuration.
       allOf:
         - { $ref: "#/components/schemas/CopyFromNamespaceConfig" }
         - type: object
@@ -1336,12 +1476,21 @@ components:
           description: The namespace to copy documents from.
         source_api_key:
           type: string
-          description: (Optional) An API key for the organization containing the source namespace
+          description: >
+            (Optional) An API key for the organization containing the source
+            namespace. Omit to copy from the same organization.
         source_region:
           type: string
-          description: (Optional) The region of the source namespace.
+          description: >
+            (Optional) The region of the source namespace, e.g.
+            `aws-us-east-1`. Omit to copy from the same region.
       required: [ source_namespace ]
     CopyFromNamespaceParams:
+      description: >
+        Copies all documents from another namespace into this one. The
+        destination namespace must be empty. Either the name of a namespace in
+        the same organization and region, or a configuration object to copy
+        from another organization or region.
       oneOf:
         - type: string
           description: The namespace to copy documents from.
@@ -1429,14 +1578,40 @@ components:
         - const: tamil
         - const: turkish
     Tokenizer:
-      description: The tokenizer to use for full-text search on an attribute. Defaults to `word_v4`.
+      description: >
+        The tokenizer to use for full-text search on an attribute. Defaults to
+        `word_v4` for new namespaces.
       oneOf:
         - const: pre_tokenized_array
+          description: >
+            Tokenize text yourself. Only valid on `[]string` attributes, where
+            each string is one token.
         - const: word_v0
+          description: Like `word_v1`, but discards emoji.
         - const: word_v1
+          description: >
+            Like `word_v2`, but treats ideographic characters as alphanumeric
+            and classifies characters by Unicode v10.0.
         - const: word_v2
+          description: >
+            Forms tokens from ideographic characters, runs of alphanumeric
+            characters, and emoji, classified by Unicode v16.0.
         - const: word_v3
+          description: Splits words using Unicode text segmentation rules (UAX #29).
         - const: word_v4
+          description: >
+            Like `word_v3`, but faster and with fixes for some edge cases. The
+            default for new namespaces.
+        - const: whitespace
+          description: >
+            Splits text on whitespace, keeping punctuation in tokens. Doesn't
+            support `stemming` or `remove_stopwords`.
+        - const: smartcn
+          description: Dictionary-based segmentation for Chinese.
+        - const: kuromoji
+          description: Dictionary-based segmentation for Japanese.
+        - const: nori
+          description: Dictionary-based segmentation for Korean.
     Ann:
       description: >
         Whether to create an approximate nearest neighbor index for the
@@ -1640,10 +1815,11 @@ components:
           description: Sum the values of the given attribute.
           prefixItems:
             - const: Sum
-            - type: string
+            - $ref: "#/components/schemas/AggregateExpr"
               title: attr
               description: >
-                The name of the attribute to sum (must be of numeric type).
+                The name of the attribute to sum (must be of numeric type), or an
+                expression.
           additionalItems: false
         - type: array
           description: >
@@ -1652,11 +1828,12 @@ components:
             sum passes 2^53. Omitted from the response when every value is null.
           prefixItems:
             - const: Avg
-            - type: string
+            - $ref: "#/components/schemas/AggregateExpr"
               title: attr
               description: >
                 The name of the attribute to average (must be a scalar `int`,
-                `uint`, or `float`).
+                `uint`, or `float`)., or an
+                expression.
           additionalItems: false
         - type: array
           description: >
@@ -1664,12 +1841,13 @@ components:
             response when every value is null.
           prefixItems:
             - const: Min
-            - type: string
+            - $ref: "#/components/schemas/AggregateExpr"
               title: attr
               description: >
                 The name of the attribute (must be a scalar type other than
                 `bytes`: `string`, `int`, `uint`, `float`, `bool`, `uuid`, or
-                `datetime`).
+                `datetime`)., or an
+                expression.
           additionalItems: false
         - type: array
           description: >
@@ -1677,12 +1855,13 @@ components:
             response when every value is null.
           prefixItems:
             - const: Max
-            - type: string
+            - $ref: "#/components/schemas/AggregateExpr"
               title: attr
               description: >
                 The name of the attribute (must be a scalar type other than
                 `bytes`: `string`, `int`, `uint`, `float`, `bool`, `uuid`, or
-                `datetime`).
+                `datetime`)., or an
+                expression.
           additionalItems: false
         - type: array
           description: >
@@ -1693,17 +1872,42 @@ components:
             when every value is null.
           prefixItems:
             - const: ApproxPercentile
-            - type: string
+            - $ref: "#/components/schemas/AggregateExpr"
               title: attr
               description: >
                 The name of the attribute (must be a scalar `int`, `uint`, or
-                `float`).
+                `float`)., or an
+                expression.
             - type: number
               title: quantile
               minimum: 0
               maximum: 1
               description: >
                 The quantile to estimate, between 0 and 1 (e.g. 0.99 for p99).
+          additionalItems: false
+        - type: array
+          description: >
+            The unique non-null values of the given attribute, sorted.
+          prefixItems:
+            - const: Distinct
+            - $ref: "#/components/schemas/AggregateExpr"
+              title: attr
+              description: >
+                The name of the attribute (must be a scalar type other than
+                `bytes`: `string`, `int`, `uint`, `float`, `bool`, `uuid`, or
+                `datetime`), or an expression.
+          additionalItems: false
+        - type: array
+          description: >
+            Count the unique non-null values of the given attribute.
+          prefixItems:
+            - const: CountDistinct
+            - $ref: "#/components/schemas/AggregateExpr"
+              title: attr
+              description: >
+                The name of the attribute (must be a scalar type other than
+                `bytes`: `string`, `int`, `uint`, `float`, `bool`, `uuid`, or
+                `datetime`), or an expression.
           additionalItems: false
         - type: array
           description: Count documents with a non-null value for the given attribute.
@@ -1748,6 +1952,123 @@ components:
               title: attr
               description: The name of the array attribute to explode.
           additionalItems: false
+        - $ref: "#/components/schemas/AggregateExpr"
+          description: >
+            Group by the value of an expression, for example a datetime truncated
+            to the hour.
+    AggregateExpr:
+      description: >
+        An expression evaluated per document in `aggregate_by` and `group_by`:
+        an attribute name, or an operator applied to other expressions.
+      anyOf:
+        - type: string
+          title: attr
+          description: The name of an attribute.
+          x-turbopuffer-variant-name: Attr
+        - type: array
+          description: >
+            Truncate a `datetime` to the start of the given UTC unit. Returns a
+            `datetime`.
+          prefixItems:
+            - const: DateTrunc
+            - $ref: "#/components/schemas/DateUnit"
+            - $ref: "#/components/schemas/AggregateExpr"
+          additionalItems: false
+        - type: array
+          description: >
+            Extract a UTC part of a `datetime` as a `uint`: the second (0-59),
+            minute (0-59), hour (0-23) or day of the month (1-31).
+          prefixItems:
+            - const: DatePart
+            - $ref: "#/components/schemas/DateUnit"
+            - $ref: "#/components/schemas/AggregateExpr"
+          additionalItems: false
+        - type: array
+          description: Add two numeric expressions of the same type.
+          prefixItems:
+            - const: Add
+            - $ref: "#/components/schemas/AggregateExprOperand"
+            - $ref: "#/components/schemas/AggregateExprOperand"
+          additionalItems: false
+        - type: array
+          description: >
+            Subtract the second expression from the first. Subtracting two
+            `datetime` values returns the difference in milliseconds as an
+            `int`.
+          prefixItems:
+            - const: Sub
+            - $ref: "#/components/schemas/AggregateExprOperand"
+            - $ref: "#/components/schemas/AggregateExprOperand"
+          additionalItems: false
+        - type: array
+          description: Multiply two numeric expressions of the same type.
+          prefixItems:
+            - const: Mul
+            - $ref: "#/components/schemas/AggregateExprOperand"
+            - $ref: "#/components/schemas/AggregateExprOperand"
+          additionalItems: false
+        - type: array
+          description: >
+            Divide the first expression by the second. Integer division truncates
+            toward zero. Dividing by zero returns an error.
+          prefixItems:
+            - const: Div
+            - $ref: "#/components/schemas/AggregateExprOperand"
+            - $ref: "#/components/schemas/AggregateExprOperand"
+          additionalItems: false
+        - type: array
+          description: >
+            The smaller of two numeric or `datetime` expressions of the same
+            type. Returns null if either operand is null.
+          prefixItems:
+            - const: Least
+            - $ref: "#/components/schemas/AggregateExprOperand"
+            - $ref: "#/components/schemas/AggregateExprOperand"
+          additionalItems: false
+        - type: array
+          description: >
+            The larger of two numeric or `datetime` expressions of the same
+            type. Returns null if either operand is null.
+          prefixItems:
+            - const: Greatest
+            - $ref: "#/components/schemas/AggregateExprOperand"
+            - $ref: "#/components/schemas/AggregateExprOperand"
+          additionalItems: false
+        - type: array
+          description: >
+            Convert a numeric expression to `int`, `uint` or `float`. Floats are
+            rounded to the nearest integer, with halfway cases away from zero.
+            A value outside the range of the target type returns an error.
+          prefixItems:
+            - const: Cast
+            - $ref: "#/components/schemas/NumericType"
+            - $ref: "#/components/schemas/AggregateExpr"
+          additionalItems: false
+    NumericType:
+      description: A numeric attribute type to convert to with `Cast`.
+      anyOf:
+        - const: int
+        - const: uint
+        - const: float
+    AggregateExprOperand:
+      description: >
+        An operand of an arithmetic expression: an expression, or a number that
+        is converted to the type of the other operand. At most one operand can
+        be a number.
+      anyOf:
+        - $ref: "#/components/schemas/AggregateExpr"
+        - type: number
+          title: literal
+          description: >
+            A number, converted to the type of the other operand.
+          x-turbopuffer-variant-name: Literal
+    DateUnit:
+      description: A UTC unit of time for `DateTrunc` and `DatePart`.
+      anyOf:
+        - const: second
+        - const: minute
+        - const: hour
+        - const: day
     Expr:
       description: An expression that computes a value.
       anyOf:
@@ -1822,6 +2143,10 @@ components:
           description: The namespace to create an instant, copy-on-write clone of.
       required: [ source_namespace ]
     BranchFromNamespaceParams:
+      description: >
+        Creates an instant, copy-on-write clone of another namespace. The
+        destination namespace must be empty. After branching, writes to either
+        namespace don't affect the other.
       oneOf:
         - type: string
           description: The namespace to create an instant, copy-on-write clone of.
@@ -1905,6 +2230,10 @@ components:
           description: An exponent that helps further control the shape of the Decay function.
       additionalProperties: false
     Filter:
+      description: >
+        A filter on document attributes, like a SQL `WHERE` clause. Either a
+        single condition of the form `[attribute, operator, value]`, or filters
+        combined with `And`, `Or`, and `Not`.
       anyOf:
         - type: array
           description: >
@@ -1973,7 +2302,7 @@ components:
           additionalItems: false
         - type: array
           description: >
-            Inverse of Contains
+            Inverse of `Contains`.
           prefixItems:
             - type: string
               title: attr
@@ -1999,7 +2328,7 @@ components:
           additionalItems: false
         - type: array
           description: >
-            Inverse of ContainsAny.
+            Inverse of `ContainsAny`.
           prefixItems:
             - type: string
               title: attr
@@ -2678,6 +3007,7 @@ components:
               description: The value to compute the distance from, e.g. a timestamp.
           additionalItems: false
     RankByAttributeOrder:
+      description: The direction to order an attribute's values in.
       anyOf:
         - const: asc
           description: Ascending order.
@@ -2716,7 +3046,7 @@ components:
         - { $ref: "#/components/schemas/RankByAttribute" }
         - { $ref: "#/components/schemas/RankByAttributes" }
     RrfParams:
-      description: Configuration options for RRF.
+      description: Configuration options for reciprocal rank fusion (RRF).
       type: object
       properties:
         rank_constant:
@@ -2759,12 +3089,12 @@ components:
         single ranked list, using RRF or a reranking model.
       anyOf:
         - type: array
-          description: Rerank with RRF.
+          description: Rerank with RRF, using the default parameters.
           prefixItems:
             - const: RRF
           additionalItems: false
         - type: array
-          description: Rerank with RRF.
+          description: Rerank with RRF, using the given parameters.
           prefixItems:
             - const: RRF
             - $ref: "#/components/schemas/RrfParams"
@@ -2840,8 +3170,13 @@ components:
       description: The units to report highlighted fragment offsets in.
       anyOf:
         - const: utf-8
+          description: Offsets in UTF-8 bytes. Matches strings in Rust and Go.
         - const: utf-16
+          description: >
+            Offsets in UTF-16 code units. Matches strings in JavaScript and
+            Java.
         - const: codepoints
+          description: Offsets in Unicode code points. Matches strings in Python.
     HighlightMatch:
       description: >
         A single matched fragment for a `Highlight` compute attribute. A
