@@ -1,3 +1,6 @@
+# Read CONVENTIONS.md before adding or changing anything here. Some existing
+# endpoints don't follow it, so don't use them as a template.
+
 openapi: "3.1.0"
 
 info:
