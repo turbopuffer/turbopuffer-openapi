@@ -510,6 +510,48 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/ErrorResponse" }
 
+  /v1/namespaces/{namespace}/operations:
+    get:
+      description: >
+        List running and recently finished asynchronous operations in a namespace,
+        ordered by start time. Requires an API key with admin permissions.
+        Poll an individual operation by token for its result.
+      parameters:
+        - { $ref: "#/components/parameters/namespace" }
+        - name: cursor
+          in: query
+          description: Pass next_cursor from the previous response to retrieve the next page.
+          schema: { type: string }
+        - name: page_size
+          in: query
+          description: The maximum number of operations to return per page.
+          schema: { type: integer, format: int32, minimum: 1, maximum: 1000, default: 100 }
+      responses:
+        "200":
+          description: A page of operations in the namespace.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ operations, next_cursor ]
+                properties:
+                  operations:
+                    type: array
+                    description: The operations on this page, in ascending order of start time.
+                    items: { $ref: "#/components/schemas/OperationSummary" }
+                  next_cursor:
+                    description: The cursor for the next page, or null on the last page.
+                    oneOf:
+                      - type: string
+                        description: Pass as `cursor` to get the next page.
+                      - type: "null"
+                        description: There are no more pages.
+        default:
+          description: An error response.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
+
   /v1/namespaces/{namespace}/operations/{token}?stainless_overload=pollCopyFrom:
     get:
       description: >
@@ -521,7 +563,7 @@ paths:
         - name: token
           in: path
           required: true
-          description: The operation token obtained when starting the copy.
+          description: The operation token returned when starting the copy.
           schema: { type: string }
       responses:
         "200":
@@ -1321,6 +1363,62 @@ components:
       #     title: "vector"
       #     description: >
       #       A vector embedding of a specific dimensionality and element width.
+    OperationSummary:
+      description: A summary of an asynchronous operation in a namespace.
+      type: object
+      required: [ token, type, status, start_time ]
+      properties:
+        token:
+          type: string
+          description: The token to use when polling the operation.
+        type:
+          type: string
+          description: The kind of operation, such as copy_from_namespace or recall.
+        status:
+          type: string
+          enum: [ running, finished ]
+          description: The last recorded status. Finished operations may have succeeded or failed.
+        start_time:
+          type: string
+          format: date-time
+          description: The time at which the operation started.
+        progress:
+          type: string
+          description: >
+            A freeform description of the operation's progress. Only running
+            operations may include this field, and its format may change.
+        finish_time:
+          type: string
+          format: date-time
+          description: The time at which the operation finished. Only present for finished operations.
+    # TODO: not currently used, but should be used for polling operations.
+    Operation:
+      description: The current status of an asynchronous operation and its result once finished.
+      allOf:
+        - $ref: "#/components/schemas/OperationSummary"
+        - type: object
+          properties:
+            result:
+              $ref: "#/components/schemas/OperationResult"
+              description: The result of the operation. Present only when the status is finished.
+    OperationResult:
+      description: The result of a finished asynchronous operation.
+      oneOf:
+        - type: object
+          title: success
+          description: The operation succeeded.
+          required: [ success ]
+          properties:
+            success:
+              x-stainless-any: true
+              description: The response body for the operation. Its shape depends on the operation type.
+        - type: object
+          title: error
+          description: The operation failed.
+          required: [ error ]
+          properties:
+            error:
+              $ref: "#/components/schemas/OperationError"
     CopyFromNamespaceOperation:
       description: The current status of a copy operation.
       discriminator:
@@ -1329,8 +1427,14 @@ components:
         - type: object
           title: running
           description: The copy is still in progress.
-          required: [ status, start_time ]
+          required: [ token, type, status, start_time ]
           properties:
+            token:
+              type: string
+              description: The token to use when polling the operation.
+            type:
+              type: string
+              description: The kind of operation identified by the token.
             status:
               const: running
             start_time:
@@ -1345,8 +1449,14 @@ components:
         - type: object
           title: finished
           description: The copy has finished, successfully or not.
-          required: [ status, start_time, finish_time, result ]
+          required: [ token, type, status, start_time, finish_time, result ]
           properties:
+            token:
+              type: string
+              description: The token to use when polling the operation.
+            type:
+              type: string
+              description: The kind of operation identified by the token.
             status:
               const: finished
             start_time:
