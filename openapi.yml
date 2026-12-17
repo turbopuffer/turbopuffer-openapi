@@ -1343,7 +1343,7 @@ components:
                 A freeform description of the operation's progress.
                 May be absent, and its format may change.
             progress_percent:
-              type: integer
+              type: number
               minimum: 0
               maximum: 100
               description: Percentage of work completed. May be absent.
