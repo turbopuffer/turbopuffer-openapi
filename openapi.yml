@@ -1452,7 +1452,7 @@ components:
         - type: object
           title: running
           description: The copy is still in progress.
-          required: [ token, type, status, start_time ]
+          required: [ status, start_time ]
           properties:
             token:
               type: string
