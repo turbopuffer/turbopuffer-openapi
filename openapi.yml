@@ -515,6 +515,7 @@ paths:
       description: >
         List running and recently finished asynchronous operations in a namespace,
         ordered by start time. Requires an API key with admin permissions.
+        The list omits the `result` field, even for finished operations.
         Poll an individual operation by token for its result.
       parameters:
         - { $ref: "#/components/parameters/namespace" }
@@ -538,7 +539,7 @@ paths:
                   operations:
                     type: array
                     description: The operations on this page, in ascending order of start time.
-                    items: { $ref: "#/components/schemas/OperationSummary" }
+                    items: { $ref: "#/components/schemas/Operation" }
                   next_cursor:
                     description: The cursor for the next page, or null on the last page.
                     oneOf:
@@ -1389,8 +1390,8 @@ components:
       #     title: "vector"
       #     description: >
       #       A vector embedding of a specific dimensionality and element width.
-    OperationSummary:
-      description: A summary of an asynchronous operation in a namespace.
+    Operation:
+      description: The current status of an asynchronous operation in a namespace.
       type: object
       required: [ token, type, status, start_time ]
       properties:
@@ -1417,15 +1418,9 @@ components:
           type: string
           format: date-time
           description: The time at which the operation finished. Only present for finished operations.
-    Operation:
-      description: The current status of an asynchronous operation and its result once finished.
-      allOf:
-        - $ref: "#/components/schemas/OperationSummary"
-        - type: object
-          properties:
-            result:
-              $ref: "#/components/schemas/OperationResult"
-              description: The result of the operation. Present only when the status is finished.
+        result:
+          $ref: "#/components/schemas/OperationResult"
+          description: The result of the operation. Only included when polling a finished operation by token.
     OperationResult:
       description: The result of a finished asynchronous operation.
       oneOf:
