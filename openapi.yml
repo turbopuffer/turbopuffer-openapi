@@ -552,6 +552,32 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/ErrorResponse" }
 
+  /v1/namespaces/{namespace}/operations/{token}:
+    get:
+      description: >
+        Retrieve the current status of an asynchronous operation and its result
+        once it finishes.
+
+        See https://turbopuffer.com/docs/operations.
+      parameters:
+        - { $ref: "#/components/parameters/namespace" }
+        - name: token
+          in: path
+          required: true
+          description: The token returned when starting the operation or listing operations.
+          schema: { type: string }
+      responses:
+        "200":
+          description: The current status of the operation.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Operation" }
+        default:
+          description: An error response.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
+
   /v1/namespaces/{namespace}/operations/{token}?stainless_overload=pollCopyFrom:
     get:
       description: >
@@ -1391,7 +1417,6 @@ components:
           type: string
           format: date-time
           description: The time at which the operation finished. Only present for finished operations.
-    # TODO: not currently used, but should be used for polling operations.
     Operation:
       description: The current status of an asynchronous operation and its result once finished.
       allOf:
