@@ -1346,7 +1346,9 @@ components:
               type: number
               minimum: 0
               maximum: 100
-              description: Percentage of work completed. May be absent.
+              description: >
+                A best-effort estimation of the percentage of work completed,
+                from 0 to 100. May not be present.
         - type: object
           title: finished
           description: The copy has finished, successfully or not.
