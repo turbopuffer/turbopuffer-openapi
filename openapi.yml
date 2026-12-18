@@ -908,9 +908,8 @@ components:
           minimum: 0
         max_distance:
           description: >
-            Maximum vector distance for returned results (inclusive). Documents
-            with a distance greater than `max_distance` are excluded. Supported
-            only in v2 vector queries.
+            Maximum vector distance for returned results (inclusive). Only for
+            vector `rank_by`.
           type: number
           minimum: 0
         filters:
