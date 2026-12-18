@@ -557,7 +557,7 @@ paths:
     get:
       description: >
         Retrieve the current status of an asynchronous operation and its result
-        once it finishes.
+        once it finishes. Requires an API key with the `read` role.
 
         See https://turbopuffer.com/docs/operations.
       parameters:
@@ -1414,6 +1414,14 @@ components:
           description: >
             A freeform description of the operation's progress. Only running
             operations may include this field, and its format may change.
+        progress_percent:
+          type: number
+          minimum: 0
+          maximum: 100
+          description: >
+            An estimate of the percentage of work completed, from 0 to 100.
+            Only some running operations report this field. Check `status`
+            to determine whether the operation has finished.
         finish_time:
           type: string
           format: date-time
@@ -1466,6 +1474,13 @@ components:
               description: >
                 A freeform description of the operation's progress.
                 May be absent, and its format may change.
+            progress_percent:
+              type: number
+              minimum: 0
+              maximum: 100
+              description: >
+                A best-effort estimation of the percentage of work completed,
+                from 0 to 100. May not be present.
         - type: object
           title: finished
           description: The copy has finished, successfully or not.
