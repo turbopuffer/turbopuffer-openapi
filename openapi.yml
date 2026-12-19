@@ -515,8 +515,8 @@ paths:
       description: >
         List running and recently finished asynchronous operations in a namespace,
         ordered by start time. Requires an API key with admin permissions.
-        The list omits the `result` field, even for finished operations.
-        Poll an individual operation by token for its result.
+        The list omits the `result` field, poll a finished operation by token
+        for its result.
       parameters:
         - { $ref: "#/components/parameters/namespace" }
         - name: cursor
@@ -538,7 +538,7 @@ paths:
                 properties:
                   operations:
                     type: array
-                    description: The operations on this page, in ascending order of start time.
+                    description: The operations on this page, in order of start time.
                     items: { $ref: "#/components/schemas/Operation" }
                   next_cursor:
                     description: The cursor for the next page, or null on the last page.
@@ -556,8 +556,8 @@ paths:
   /v1/namespaces/{namespace}/operations/{token}:
     get:
       description: >
-        Retrieve the current status of an asynchronous operation and its result
-        once it finishes. Requires an API key with the `read` role.
+        Retrieve the current status of an asynchronous operation, including the
+        result of finished operations. Requires an API key with the `read` role.
 
         See https://turbopuffer.com/docs/operations.
       parameters:
@@ -1393,14 +1393,16 @@ components:
     Operation:
       description: The current status of an asynchronous operation in a namespace.
       type: object
-      required: [ token, type, status, start_time ]
+      required: [ token, type, status ]
       properties:
         token:
           type: string
           description: The token to use when polling the operation.
         type:
           type: string
-          description: The kind of operation, such as copy_from_namespace or recall.
+          description: >
+            The kind of operation, such as copy_from_namespace or recall. New
+            types may be added in the future.
         status:
           type: string
           enum: [ running, finished ]
@@ -1462,7 +1464,7 @@ components:
               description: The token to use when polling the operation.
             type:
               type: string
-              description: The kind of operation identified by the token.
+              description: The kind of operation. Always copy_from_namespace for copies.
             status:
               const: running
             start_time:
@@ -1491,7 +1493,7 @@ components:
               description: The token to use when polling the operation.
             type:
               type: string
-              description: The kind of operation identified by the token.
+              description: The kind of operation. Always copy_from_namespace for copies.
             status:
               const: finished
             start_time:
