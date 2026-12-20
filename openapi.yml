@@ -906,12 +906,6 @@ components:
             in v2 queries with an explicit `rank_by` and `top_k` or `limit`.
           type: integer
           minimum: 0
-        max_distance:
-          description: >
-            Maximum vector distance for returned results (inclusive). Only for
-            vector `rank_by`.
-          type: number
-          minimum: 0
         filters:
           description: >
             Exact filters for attributes to refine search results for.
@@ -1203,6 +1197,12 @@ components:
         total:
           description: Limits the total number of documents returned.
           type: integer
+          minimum: 0
+        max_distance:
+          description: >
+            Maximum vector distance for returned results (inclusive). Only for
+            vector `rank_by`.
+          type: number
           minimum: 0
         per:
           description: >
