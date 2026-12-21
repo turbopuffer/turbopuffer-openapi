@@ -896,6 +896,10 @@ components:
           description: >
             How to rank the documents in the namespace.
           x-stainless-any: true
+        order_by:
+          description: >
+            Alias of `rank_by`. Only one of the two can be set.
+          x-stainless-any: true
         top_k:
           description: Alias for `limit.total`. The number of results to return.
           type: integer
@@ -1197,6 +1201,12 @@ components:
         total:
           description: Limits the total number of documents returned.
           type: integer
+          minimum: 0
+        max_distance:
+          description: >
+            Maximum vector distance for returned results (inclusive). Only for
+            vector `rank_by`.
+          type: number
           minimum: 0
         per:
           description: >
