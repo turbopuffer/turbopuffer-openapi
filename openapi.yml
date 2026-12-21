@@ -519,10 +519,10 @@ paths:
 
         The operation can finish before cancellation takes effect. Poll with
         the same token until `status` is `finished`. If the operation was
-        cancelled, `result.error.status_code` is 410. Cancellation does not
+        canceled, `result.error.status_code` is 410. Cancellation does not
         undo committed writes or their charges.
 
-        See https://turbopuffer.com/docs/api-overview#cancelling-an-operation.
+        See https://turbopuffer.com/docs/api-overview#canceling-an-operation.
       parameters:
         - { $ref: "#/components/parameters/namespace" }
         - name: token
@@ -584,7 +584,7 @@ paths:
         Request cancellation of an asynchronous copy. Only `copy_from_namespace`
         supports cancellation currently. Requires write access to the
         destination namespace. Poll with the same token to check the outcome. A
-        cancelled copy has `result.error.status_code` set to 410. The copy can
+        canceled copy has `result.error.status_code` set to 410. The copy can
         still succeed if it finishes before cancellation takes effect.
         Cancellation does not undo committed writes or their charges.
       parameters:
@@ -597,7 +597,7 @@ paths:
       responses:
         # stlc uses the 200 schema for every successful response.
         "200":
-          description: The copy has finished. It may have succeeded, failed, or been cancelled.
+          description: The copy has finished. It may have succeeded, failed, or been canceled.
           content:
             application/json:
               schema: { $ref: "#/components/schemas/OperationCancellation" }
@@ -1423,7 +1423,7 @@ components:
           properties:
             status:
               const: "OK"
-              description: The operation may have succeeded, failed, or been cancelled.
+              description: The operation may have succeeded, failed, or been canceled.
     CopyFromNamespaceOperation:
       description: The current status of a copy operation.
       discriminator:
